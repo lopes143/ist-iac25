@@ -31,7 +31,7 @@ exit:
 # Returns:
 #   a0 (int)  - The dot product of arr0 and arr1
 # Exceptions:
-#   - If a2 < 1, exit with error code 36
+#   - If a2 < 1, exit with error code 38
 # =======================================================
 dotproduct:
     li s1, 1              # Load 1 to s1
