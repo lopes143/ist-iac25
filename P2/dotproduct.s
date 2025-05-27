@@ -33,32 +33,37 @@ exit:
 # Exceptions:
 #   - If a2 < 1, exit with error code 36
 # =======================================================
-dotproduct:
-    li s1, 1              # Load 1 to s1
-    blt a2, s1, error     # If a2<1, it is an error
-    li s0, 0              # Load 0 to s0 in order to initiate j=0
-    li x6, 0              # Load 0 to x6 in order to initiate sum=0
-    add x30, a0, x0       # Create a copy of pointer to array a0 to x30
-    add x31, a1, x0       # Create a copy of pointer to array a1 to x31
-loop:
-    bge s0, a2, end       # If i<a2 execute the loop, if not end the loop
-    add x7, s0, x0        # Create a copy of i to x7
-    slli x7, x7, 2        # x7= i*4
-    lw x28, 0(x30)        # x28= arr0[i]
-    lw x29, 0(x31)        # x29= arr1[i]
-    addi x30, x30, 4      # Advance the pointer on array 0(4 bytes)
-    addi x31, x31, 4      # Advance the pointer on array 1(4 bytes)
-    mul x5, x28, x29      # Multiply arr0[i] to arr1[i]
-    add x6, x6, x5        # Add arr0[i]*arr1[i] to sum
-    addi s0, s0, 1        # Add 1 to s0 or j
-    j loop                # Call the lopp again
-end:
-    mv a0, x6             # Load the dot product in x6 to a0
-    j exit                # Go to exit function
-error:
-    li a0, 38             # Load error code 38
-    j exit_with_error     # Go to exit_with_error function
 
+
+# t0:sum , t1:i , t2:*arr0 , t3:*arr1 , t4:curr.value of arr0 , t5:curr.value of arr1
+dotproduct:
+    li t0, 1              # Used to check for error
+    blt a2, t0, error
+    li t0, 0              # Initialize i and sum with 0
+    li t1, 0
+    mv t2, a0             #Copy of array pointers
+    mv t3, a1
+    
+loop:
+      
+    bge t1, a2, end       # Loop condition: exit if i>=a2
+    lw t4, 0(t2)          # For current index, get arrays values
+    lw t5, 0(t3)
+    addi t2, t2, 4        # Advance array pointers
+    addi t3, t3, 4
+    addi t1, t1, 1        # j +=1
+    mul t6, t4, t5        # Temporary product is in t6
+    add t0, t0, t6        # sum += temp. product
+
+    j loop                # Call the lopp again
+    
+end:
+    mv a0, t0             # Put final vlaue into a0
+    jr ra                 # Exit function
+    
+error:
+    li a0, 38
+    j exit_with_error
 
 # Exits the program with an error 
 # Arguments: 
