@@ -1,10 +1,12 @@
+.globl matmul
 .data
 
 # You can change this array to test other values (remember to modify the dimentions in the main)
 m0: .word 1, 2, 3, 4, 5, 6        # Matrix A (2x3) in row-major order
 m1: .word 7, 8, 9, 10, 11, 12     # Matrix B (3x2) in row-major order
 d:  .word 0, 0, 0, 0              # Output matrix C (2x2), initialized to 0
-
+v0: .word 0,0,0
+v1: .word 0,0,0
 .text
 main:
   # Load pointers to matrices
@@ -17,7 +19,9 @@ main:
   li a3, 3                      # a3 = cols of A = 3
   li a4, 3                      # a4 = rows of B = 3
   li a5, 2                      # a5 = cols of B = 2
-  
+  #load adress of vectors
+  la t6,v0
+  la t5,v1
   # Load input type 
   jal ra, matmul                # Call matrix multiplication function
 
@@ -49,7 +53,43 @@ exit:
 #  - If the number of columns in matrix A is not equal to the number 
 #    of rows in matrix B, it terminates with error code 38
 # =======================================================
+
 matmul:
+    addi sp,sp,-4 #save ra,a0,a1 and a2 in the stack
+    sw ra,0(sp)
+    addi sp,sp,-4
+    sw a0,0(sp)
+    addi sp,sp,-4
+    sw a1,0(sp)
+    addi sp,sp,-4
+    sw a2,0(sp)
+    li t0,0             #initialize counter
+vectormaker:            #create a vector of line of matrix A and of Column of matrix B
+    bge t0,a3,reset #exitloop condition
+    lw t1,0(a0)
+    addi a0,a0,4
+    sw t1,0(t6)
+    addi t6,t6,4
+    addi t0,t0,1
+    j vectormaker
+reset:
+    li t0,0    
+loopcol:
+    li t2,4
+    bge t0,a4,endvectormaker #end loop condition
+    lw t1,0(a1)
+    mul t2,t2,a5
+    add a1,a1,t2
+    sw t1,0(t5)
+    addi t5,t5,4
+    addi t0,t0,1
+    j loopcol
+
+endvectormaker:
+    add a0,t6,x0
+    add a1,t5,x0
+    add a2,a3,x0
+    call dotproduct
 
 
 
@@ -61,16 +101,9 @@ matmul:
 
 
 
-
-
-
-
-
-
-
-
-
-
+invalid_mul:
+    li a0,38                        
+    j exit_with_error
 
 
 # Exits the program with an error 

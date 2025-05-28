@@ -1,3 +1,4 @@
+.globl dotproduct
 .data
 # Sample input arrays
 # You can change this array to test other values (remember to modify the dimensions in the main)
