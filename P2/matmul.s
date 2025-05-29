@@ -1,4 +1,3 @@
-.globl matmul
 .data
 
 # You can change this array to test other values (remember to modify the dimentions in the main)
@@ -86,13 +85,30 @@ loopcol:
     j loopcol
 
 endvectormaker:
-    add a0,t6,x0
-    add a1,t5,x0
-    add a2,a3,x0
-    call dotproduct
-
-
-
+    addi sp,sp,-4 #add line vector to the stack
+    sw a0,0(sp)
+    addi sp,sp,-4 #add column vector to the stack
+    sw a1,0(sp)
+    la a0,v0 #load arguments for dotproduct
+    la a1,v1
+    add a2,a3,x0   
+    #call dotproduct
+    sw a0,0(a6) #store on result vector
+    addi a6,a6,4
+    lw a0,0(sp) #prepare arguments for dotproduct
+    addi sp,sp,4
+    lw a1,0(sp)
+    addi sp,sp,4
+    li t0,4 #
+    li t2,1
+    sub t2,a3,t2 #get the next line adress IS WRONG
+    mul t1,t0,t2
+    sub a0,a0,t1
+    li t2,1
+    sub t2,a5,t2 #get the next column
+    mul t1,t0,t2
+    sub a1,a1,t1
+    j vectormaker
 
 
 
