@@ -111,13 +111,13 @@ relu:
     li t0, 0
 
 loop:
-    bge t0, a1, relu_exit   #exit if end of array reached
+    bge t0, a1, relu_exit   # Exit if end of array reached
     lw t1, 0(a0)
-    bgez t1, skip           #if positive, skip changing
+    bgez t1, skip           # If positive, skip changing
     sw zero, 0(a0)
 
 skip:
-    addi a0,a0,4            #advance to next number
+    addi a0,a0,4            # Advance to next number
     addi t0,t0,1
     j loop
 
@@ -149,17 +149,17 @@ relu_exit:
 argmax:
     blez a1, argmax_error
     li t0, 0
-    lw t2, 0(a0)            #load first number
+    lw t2, 0(a0)            # Load first number
 
 loop:
-    bge t0, a1, argmax_exit #exit if end reached
-    lw t1, 0(a0)            #load num to analyze
-    ble t1, t2, skip        #if num is not bigger, skip
-    mv t2, t1               #change biggest num till now with current one 
-    mv t3, t0               #change biggest num's index till now with current one
+    bge t0, a1, argmax_exit # Exit if end reached
+    lw t1, 0(a0)            # Load num to analyze
+    ble t1, t2, skip        # If num is not bigger, skip
+    mv t2, t1               # Change biggest num till now with current one 
+    mv t3, t0               # Change biggest num's index till now with current one
 
 skip:
-    addi a0, a0, 4          #advance to next num
+    addi a0, a0, 4          # Advance to next num
     addi t0, t0, 1
     j loop
 
@@ -169,7 +169,7 @@ argmax_error:
     ecall                   # Terminate program
     
 argmax_exit:
-    mv a0, t3               #return value          
+    mv a0, t3               # Return value          
     jr ra                    # Return to the caller
 
 
@@ -179,18 +179,43 @@ argmax_exit:
 # Arguments:
 #   a0 (int*) - Pointer to the start of arr0
 #   a1 (int*) - Pointer to the start of arr1
-#   a2 (int)  - Number of elements to use   
+#   a2 (int)  - Number of elements to use
+#   a3 (int)  - Line of arr0 to use
+#   a4 (int)  - Column of arr1 to use   
 # Returns:
 #   a0 (int)  - The dot product of arr0 and arr1
 # Exceptions:
 #   - If a2 < 1, exit with error code 38
 # =======================================================
-dotproduct:
 
-    #
-    # TO DO: copy from your previous solution in another file
-    #
+# t0:sum , t1:i , t2:*arr0 , t3:*arr1 , t4:curr.value of arr0 , t5:curr.value of arr1
+dotproduct:
+    li t0, 1                # exif if a2 < 1 (number in t0)
+    blt a2, t0, dp_error
+    li t0, 0                # Initialize i and sum with 0
+    li t1, 0
+    mv t2, a0               # Copy array pointers
+    mv t3, a1
     
+    
+loop: 
+    bge t1, a2, end         # Loop condition: exit if i>=a2
+    lw t4, 0(t2)            # For current index, get arrays values
+    lw t5, 0(t3)
+    addi t2, t2, 4          # Advance array pointers
+    addi t3, t3, 4
+    addi t1, t1, 1          # j +=1
+    mul t6, t4, t5          # Temporary product is in t6
+    add t0, t0, t6          # sum += temp. product
+    j loop                  # Call the lopp again
+    
+dp_error:
+    li a0, 38
+    li a7, 93               # Exit system call
+    ecall                   # Terminate program
+
+dp_exit:
+    mv a0, t0               # Reutrn value
     jr ra                    # Return to the caller
 
 
@@ -217,11 +242,30 @@ dotproduct:
 #    of rows in matrix B, it terminates with error code 40
 # =======================================================
 matmul:
+    addi sp, sp, -16        # Save ra,a0,a1,a2 in stack
+    sw ra, 12(sp)
+    sw a0, 8(sp)
+    sw a1, 4(sp)
+    s2 a2, 0(sp)
+    li t0, 0                # Initialize counter
 
-    #
-    # TO DO: copy from your previous solution in another file
-    #
-    
+get_line:
+    bge t0, a3, reset_t0    # Exit if end of line reached
+    lw t1, 0(a0)            # Get value from big matrix
+    sw t1, 0(t5)            # And put it on v0
+    addi a0, a0, 4          # Advance to next elem in line
+    addi t6, t6, 4
+    addi t0, t0, 1
+    j get_line
+
+reset_t0:
+    li t0, 0
+
+get_column:
+    bge t0,a4, end_vector_maker     # Exif if end of column reached
+    lw t1, 0(a1)
+    sw t1, 0(t6)
+
     jr ra                    # Return to the caller
 
 
