@@ -54,62 +54,18 @@ exit:
 # =======================================================
 
 matmul:
-    addi sp,sp,-4 #save ra,a0,a1 and a2 in the stack
+    addi sp,sp,-4 #save ra, a2, a3 in the stack
     sw ra,0(sp)
     addi sp,sp,-4
-    sw a0,0(sp)
-    addi sp,sp,-4
-    sw a1,0(sp)
-    addi sp,sp,-4
     sw a2,0(sp)
-    li t0,0             #initialize counter
-vectormaker:            #create a vector of line of matrix A and of Column of matrix B
-    bge t0,a3,reset #exitloop condition
-    lw t1,0(a0)
-    addi a0,a0,4
-    sw t1,0(t6)
-    addi t6,t6,4
-    addi t0,t0,1
-    j vectormaker
-reset:
-    li t0,0    
-loopcol:
-    li t2,4
-    bge t0,a4,endvectormaker #end loop condition
-    lw t1,0(a1)
-    mul t2,t2,a5
-    add a1,a1,t2
-    sw t1,0(t5)
-    addi t5,t5,4
-    addi t0,t0,1
-    j loopcol
-
-endvectormaker:
-    addi sp,sp,-4 #add line vector to the stack
-    sw a0,0(sp)
-    addi sp,sp,-4 #add column vector to the stack
-    sw a1,0(sp)
-    la a0,v0 #load arguments for dotproduct
-    la a1,v1
-    add a2,a3,x0   
-    #call dotproduct
-    sw a0,0(a6) #store on result vector
-    addi a6,a6,4
-    lw a0,0(sp) #prepare arguments for dotproduct
-    addi sp,sp,4
-    lw a1,0(sp)
-    addi sp,sp,4
-    li t0,4 #
-    li t2,1
-    sub t2,a3,t2 #get the next line adress IS WRONG
-    mul t1,t0,t2
-    sub a0,a0,t1
-    li t2,1
-    sub t2,a5,t2 #get the next column
-    mul t1,t0,t2
-    sub a1,a1,t1
-    j vectormaker
-
+    addi sp,sp,-4
+    sw a3,0(sp)
+    add a2,a3,x0 #make a2 the size of the vectors
+    slli a3,a5,2 #multiply by 4, to get byte size of each jump
+    #call dotproduct 
+    li t1,4
+    mul t0,a3,t0 #get number of bytes per row
+    sub a0,a0,t0
 
 
 
