@@ -177,35 +177,32 @@ argmax_exit:
 # =======================================================
 # FUNCTION: Dot product of 2 int arrays
 # Arguments:
-#   a0 (int*) - Pointer to the start of arr0
-#   a1 (int*) - Pointer to the start of arr1
+#   a0 (int*) - Pointer to the start of the line of arr0
+#   a1 (int*) - Pointer to the start of the column of arr1
 #   a2 (int)  - Number of elements to use
-#   a3 (int)  - Line of arr0 to use
-#   a4 (int)  - Column of arr1 to use   
+#   a3 (int)  - Number of columns of arr1 (steps)
 # Returns:
 #   a0 (int)  - The dot product of arr0 and arr1
 # Exceptions:
 #   - If a2 < 1, exit with error code 38
 # =======================================================
 
-# t0:sum , t1:i , t2:*arr0 , t3:*arr1 , t4:curr.value of arr0 , t5:curr.value of arr1
+# t0: sum, t1: i, t2: curr.value of arr0, t3: curr.value of arr1, t4: 
 dotproduct:
     li t0, 1                # exif if a2 < 1 (number in t0)
     blt a2, t0, dp_error
     li t0, 0                # Initialize i and sum with 0
     li t1, 0
-    mv t2, a0               # Copy array pointers
-    mv t3, a1
-    
+    slli t4, a3, 2          # Compute how many bytes to jump in column (4 * step)
     
 loop: 
     bge t1, a2, end         # Loop condition: exit if i>=a2
-    lw t4, 0(t2)            # For current index, get arrays values
-    lw t5, 0(t3)
-    addi t2, t2, 4          # Advance array pointers
-    addi t3, t3, 4
+    lw t2, 0(a0)            # For current index, get arrays values
+    lw t3, 0(a1)
+    addi a0, a0, 4          # Advance to next number in line
+    add a1, a1, t4          # Advance to next number in column
     addi t1, t1, 1          # j +=1
-    mul t6, t4, t5          # Temporary product is in t6
+    mul t6, t2, t3          # Temporary product is in t6
     add t0, t0, t6          # sum += temp. product
     j loop                  # Call the lopp again
     
