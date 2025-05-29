@@ -1,10 +1,10 @@
 # ===========================================================
-# Identificacao do grupo:  [T?? para Tagus ou A?? para Alameda]
+# Identificacao do grupo: T32 [T?? para Tagus ou A?? para Alameda]
 #
 # Membros [istID, primeiro + ultimo nome]
-# 1.
-# 2. 
-# 3. 
+# 1. ist1113963, Rodrigo Lopes
+# 2. ist1114134, Bernardo Lima
+# 3. ist1114489, Henrique Santos
 #
 # ===========================================================
 # Requisitos do enunciado que *nao* estao corretamente implementados:
@@ -85,10 +85,13 @@ main:
 #   Nothing (modifies value in memory)
 # ===========================================================
 
-    #
-    # TO DO: copy from your previous solution in another file
-    #
-    
+abs:
+    lw t0, 0(a0)
+    bgez t0, abs_exit
+    sub t0, zero, t0        # t0 = -t0
+    sw t0, 0(a0)
+
+abs_exit: 
     jr ra                    # Return to the caller
 
 
@@ -104,11 +107,26 @@ main:
 #     this function terminates the program with error code 36
 # ============================================================
 relu:
+    blez a1, relu_error
+    li t0, 0
 
-    #
-    # TO DO: copy from your previous solution in another file
-    #
+loop:
+    bge t0, a1, relu_exit   #exit if end of array reached
+    lw t1, 0(a0)
+    bgez t1, skip           #if positive, skip changing
+    sw zero, 0(a0)
+
+skip:
+    addi a0,a0,4            #advance to next number
+    addi t0,t0,1
+    j loop
+
+relu_error:
+    li a0, 36
+    li a7, 93               # Exit system call
+    ecall                   # Terminate program
     
+relu_exit:    
     jr ra                    # Return to the caller
 
 
@@ -126,14 +144,33 @@ relu:
 #   - If the length of the array is less than 1,
 #     this function terminates the program with error code 37
 # =================================================================
+
+#t0: array index, t1: array element, t2: biggest number, t3: biggest number index
 argmax:
+    blez a1, argmax_error
+    li t0, 0
+    lw t2, 0(a0)            #load first number
 
-    #
-    # TO DO: copy from your previous solution in another file
-    #
+loop:
+    bge t0, a1, argmax_exit #exit if end reached
+    lw t1, 0(a0)            #load num to analyze
+    ble t1, t2, skip        #if num is not bigger, skip
+    mv t2, t1               #change biggest num till now with current one 
+    mv t3, t0               #change biggest num's index till now with current one
+
+skip:
+    addi a0, a0, 4          #advance to next num
+    addi t0, t0, 1
+    j loop
+
+argmax_error:
+    li a0, 37
+    li a7, 93               # Exit system call
+    ecall                   # Terminate program
     
+argmax_exit:
+    mv a0, t3               #return value          
     jr ra                    # Return to the caller
-
 
 
 
