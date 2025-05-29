@@ -53,6 +53,7 @@ exit:
 #    of rows in matrix B, it terminates with error code 38
 # =======================================================
 
+#t0 will be used as a counter that is saved on the stack
 matmul:
     addi sp,sp,-4 #save ra, a2, a3 in the stack
     sw ra,0(sp)
@@ -62,11 +63,26 @@ matmul:
     sw a3,0(sp)
     add a2,a3,x0 #make a2 the size of the vectors
     slli a3,a5,2 #multiply by 4, to get byte size of each jump
+    li t0,0      #save counter on stack
+    addi sp,sp,-4
+    sw t0,0(sp)
+samerow:
     #call dotproduct 
-    li t1,4
+    li t0,4
     mul t0,a3,t0 #get number of bytes per row
     sub a0,a0,t0
-
+    j between
+difrow:
+    sub t0,t0,a5
+    addi sp,sp,-4
+    sw t0,0(sp)
+    #calldotproduct
+between:
+    lw t0,0(sp)
+    addi sp,sp,4
+    beq a5,t0,difrow
+end:
+    ret
 
 
 
