@@ -32,9 +32,9 @@
 # ===========================================================
 #Main data structures. These definitions cannot be changed.
 
-m0_path: .string "D:/IAC/iac-project/classifier-files/weight-matrices/m0.bin"
-m1_path: .string "D:/IAC/iac-project/classifier-files/weight-matrices/m1.bin"
-pgm_path: .string "D:/IAC/iac-project/classifier-files/input-images/ascii-pgm/input0_bin.pgm"
+m0_path: .string "C:/Users/Henrique/Documents/GitHub/iac-project/classifier-files/weight-matrices/m0.bin"
+m1_path: .string "C:/Users/Henrique/Documents/GitHub/iac-project/classifier-files/weight-matrices/m1.bin"
+pgm_path: .string "C:/Users/Henrique/Documents/GitHub/iac-project/classifier-files/input-images/ascii-pgm"
 
 h_m0: .word 128
 w_m0: .word 784
@@ -324,11 +324,15 @@ matmul_exit:
 ######################################################################
 
 read_file:
-    addi sp, sp, -8
+    addi sp, sp, -12
+    sw a1,0(sp)                       #save a1 in stack and set to 0 to not raise flags
+    li a1,0
     li t1, 1
     blt a2, t1, read_file_error_2     # Check if input is right
     li a7,1024                        # Get file descriptor
     ecall
+    lw a1,0(sp)
+    addi sp,sp,4
     sw a0, 4(sp)                      # Save file descriptor for later
     li t2, -1
     beq a0, t2, read_file_error_1     # Check for opening errors
@@ -383,6 +387,8 @@ classify:
     la t1, w_m0             # Load width number
     lw t1, 0(t1)
     mul a2, t0, t1          # Bytes to read
+    li t0,4
+    mul a2,a2,t0
     jal ra, read_file
 
     # read file m1
@@ -393,6 +399,8 @@ classify:
     la t1, w_m1             # Load width number
     lw t1, 0(t1)
     mul a2, t0, t1          # Bytes to read
+    li t0,4
+    mul a2,a2,t0
     jal ra, read_file
 
     # read PGM
