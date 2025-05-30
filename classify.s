@@ -32,6 +32,10 @@
 # ===========================================================
 #Main data structures. These definitions cannot be changed.
 
+m0_path: .string "../iac-project/classifier-files/weight-matrices/m0.bin"
+m1_path: .string "../iac-project/classifier-files/weight-matrices/m1.bin"
+pgm_path: .tring "../iac-project/classifier-files/input-images/ascii-pgm/input0_bin.pgm"
+
 h_m0: .word 128
 w_m0: .word 784
 m0: .zero 401408                #h_m0 * w_m0 * 4 bytes
@@ -63,6 +67,15 @@ o: .zero 40                     #h_o * w_o * 4 bytes
 .text
 
 main:
+
+    la a0, m0_path
+    lw a1, m1_path
+    la a2, pgm_path
+    jal ra, classify
+
+
+
+
     # Set up arguments for *classify* function
     #
     # TODO
@@ -262,6 +275,7 @@ next_line:
     li t1, 0
     addi t0, t0, 1
     bge t0, a2, matmul_exit # If last line reached, exit program
+    j line_column_nums
 
 call_dotproduct:
     addi sp, sp, -28         
@@ -323,10 +337,8 @@ matmul_exit:
 ######################################################################
 
 read_file:
-    
-    #
-    # TO DO: copy from your previous solution in another file
-    #
+
+
     
     jr ra                    # Return to the caller
 
@@ -348,11 +360,99 @@ read_file:
 # =======================================================
 
 classify:
+    addi sp, sp, -16        # Save parent ra, a0, a1, and a2
+    sw ra, 12(sp)
+    sw a0, 8(sp)            # m0_path
+    sw a1, 4(sp)            # m1_path
+    sw a2, 2(sp)            # pgm_path
 
-    #
-    # TO DO
-    #
-    
+
+    # read file m0
+    # m0_path is already on a0
+    la a1, m0
+    la t0, h_m0             # Load height number
+    lw t0, 0(t0)
+    lw t1, w_m0             # Load width number
+    lw t1, 0(t1)
+    mul a2, t0, t1          # Bytes to read
+    jal ra, read_file
+
+    # read file m1
+    lw a0, 4(sp)            # Load m1_path
+    la a1, m1
+    la t0, h_m1             # Load height number
+    lw t0, 0(t0)
+    lw t1, w_m1             # Load width number
+    lw t1, 0(t1)
+    mul a2, t0, t1          # Bytes to read
+    jal ra, read_file
+
+    # read PGM
+    lw a0, 2(sp)            # Load pgm_path
+    la a1, input
+    la t0, h_input
+    lw t0, 0(t0)
+    la t1, w_input
+    la t1, 0(t1)
+    mul a2, t0, t1
+    jal ra, read_file
+
+    # h = matmul(m0, input)
+    la a0, m0
+    la a1, input
+    la a2, h_m0
+    lw a2, 0(a2)
+    la a3, w_m0
+    lw a3, 0(a3)
+    la a4, h_input
+    lw a4, 0(a4)
+    la a5, w_input
+    la a5 0(a5)
+    la a6, h
+    jal ra, matmul          # Return is in a6 (written to h)
+
+    # relu(h)
+    la a0, h
+    la t0, h_h              
+    lw t0, 0(t0)
+    la t1, w_h
+    lw t1, 0(t1)
+    mul a1, t0, t1          # Get array length
+    jal ra, relu
+
+    # o = matmul(m1, h)
+    la a0, m1
+    la a1, h
+    la a2, h_m1
+    lw a2, 0(a2)
+    la a3, w_m1
+    lw a3, 0(a3)
+    la a4, h_h
+    lw a4, 0(a4)
+    la a5, w_h
+    la a5 0(a5)
+    la a6, o
+    jal ra, matmul          # Return is in a6 (written to o)
+
+    # argmax(o)
+    la a0, o
+    la t0, h_o
+    lw t0, 0(t0)
+    la t1, w_o
+    lw t1, 0(t1)
+    mul a1, t0, t1
+    jal ra, argmax          # It returns the index on a0
+
+    #get index's value
+    # val = *(o + index * 4)
+    la t0, o
+    slli t1, a0, 2          # index * 4
+    add t0, t0, t1
+    lw a0, 0(t0)            # Number answer is in a0
+    lw ra, 12(sp)           # Restore parent ra
+    addi sp, sp, 16
+
+classify_exit:
     jr ra                    # Return to the caller
 
 
