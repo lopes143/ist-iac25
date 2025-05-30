@@ -325,28 +325,63 @@ matmul_exit:
 ######################################################################
 
 read_file:
-    addi sp, sp, -12
-    sw a1,0(sp)                       #save a1 in stack and set to 0 to not raise flags
-    li a1,0
-    li t1, 1
+    addi sp, sp, -8                   # Save a0 & a1 in the stack
+    sw a0, 4(sp)
+    sw a1, 0(sp)
+    li t0, 1
     blt a2, t1, read_file_error_2     # Check if input is right
-    li a7,1024                        # Get file descriptor
-    ecall
-    lw a1,0(sp)
-    addi sp,sp,4
-    sw a0, 4(sp)                      # Save file descriptor for later
-    li t2, -1
-    beq a0, t2, read_file_error_1     # Check for opening errors
+
+    #open
+    li a1, 0                          # Set to 0 to avoid flags
+    li a7, 1024
+    ecall                             # File descriptor is in a0
+    li t1, -1                         # Check for file descriptor error
+    beq a0, t1, read_file_error_1
+    addi sp, sp, -4
+    sw a0, 0(sp)                      # Save descriptor for later
+
+    #read
+    lw a1, 4(sp)
+    #descriptor is already on a0
+    #bytes to read is already on a2
     li a7, 63
-    ecall
+    ecall                             # Bytes read is on a0
+    addi sp, sp, -4
     sw a0, 0(sp)                      # Store bytes read for later
-    beq a0, t2, read_file_error_1     # Check again after reading
-    lw a0, 4(sp)                      # Restore file descriptor to close it
+    beq a0, t1, read_file_error_1     # Check again after reading
+
+    #close
+    lw a0, 4(sp)                      # Restore file descriptor to close
     li a7, 57
     ecall
-    lw a0, 0(sp)                      # Restore bytes read to a0
-    addi sp, sp, 8
-    jr ra                    # Return to the caller
+
+    lw a0, 0(sp)                      # Restore bytes read at a0
+    addi sp, sp, 16
+
+    jr ra                             # Return to the caller
+    
+    # addi sp, sp, -4
+    # sw a1,0(sp)                       # Save a0 and a1 in stack 
+    # li a1,0                           # Set a0 to 0 to avoid raising flags
+    # li t1, 1
+    # blt a2, t1, read_file_error_2     # Check if input is right
+    # li a7,1024                        # Get file descriptor
+    # ecall
+    # lw a1,0(sp)
+    # addi sp,sp,4
+    # sw a0, 4(sp)                      # Save file descriptor for later
+    # li t2, -1
+    # beq a0, t2, read_file_error_1     # Check for opening errors
+    # li a7, 63
+    # ecall
+    # sw a0, 0(sp)                      # Store bytes read for later
+    # beq a0, t2, read_file_error_1     # Check again after reading
+    # lw a0, 4(sp)                      # Restore file descriptor to close it
+    # li a7, 57
+    # ecall
+    # lw a0, 0(sp)                      # Restore bytes read to a0
+    # addi sp, sp, 8
+    # jr ra                    # Return to the caller
 
 read_file_error_1:
     li a0, 41
