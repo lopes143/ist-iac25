@@ -123,8 +123,7 @@ skip:
 
 relu_error:
     li a0, 36
-    li a7, 93               # Exit system call
-    ecall                   # Terminate program
+    j exit_with_error
     
 relu_exit:    
     jr ra                    # Return to the caller
@@ -165,8 +164,7 @@ skip:
 
 argmax_error:
     li a0, 37
-    li a7, 93               # Exit system call
-    ecall                   # Terminate program
+    j exit_with_error
     
 argmax_exit:
     mv a0, t3               # Return value          
@@ -196,7 +194,7 @@ dotproduct:
     slli t4, a3, 2          # Compute how many bytes to jump in column (4 * step)
     
 loop: 
-    bge t1, a2, end         # Loop condition: exit if i>=a2
+    bge t1, a2, dp_exit     # Loop condition: exit if i>=a2
     lw t2, 0(a0)            # For current index, get arrays values
     lw t3, 0(a1)
     addi a0, a0, 4          # Advance to next number in line
@@ -204,15 +202,14 @@ loop:
     addi t1, t1, 1          # j +=1
     mul t6, t2, t3          # Temporary product is in t6
     add t0, t0, t6          # sum += temp. product
-    j loop                  # Call the lopp again
+    j loop                  # Call the loop again
     
 dp_error:
     li a0, 38
-    li a7, 93               # Exit system call
-    ecall                   # Terminate program
+    j exit_with_error
 
 dp_exit:
-    mv a0, t0               # Reutrn value
+    mv a0, t0               # Return value
     jr ra                    # Return to the caller
 
 
@@ -239,30 +236,76 @@ dp_exit:
 #    of rows in matrix B, it terminates with error code 40
 # =======================================================
 matmul:
-    addi sp, sp, -16        # Save ra,a0,a1,a2 in stack
-    sw ra, 12(sp)
-    sw a0, 8(sp)
-    sw a1, 4(sp)
-    s2 a2, 0(sp)
-    li t0, 0                # Initialize counter
+    li t0, 1                #Check for error 39
+    blt a2, t0, matmul_error_1
+    blt a3, t0, matmul_error_1
+    blt a4, t0, matmul_error_1
+    blt a5, t0, matmul_error_1
+    bne a3, a4, matmul_error_2
+    addi sp, sp, -12        # Save ra,a0,a1 in stack
+    sw ra, 8(sp)
+    sw a0, 4(sp)
+    sw a1, 0(sp)
+    li t0, 0                # Initialize line counter (0<=t0<a2)
+    li t1, 0                # Initialize column counter (0<=t1<=a5)
+    li t2, 0                # Elements written to final matrix (0<=t2<=a2*a5)
+    mul t3, a2, a5          # Max number of elements final matrix have (0<=t2<=t3)
 
-get_line:
-    bge t0, a3, reset_t0    # Exit if end of line reached
-    lw t1, 0(a0)            # Get value from big matrix
-    sw t1, 0(t5)            # And put it on v0
-    addi a0, a0, 4          # Advance to next elem in line
-    addi t6, t6, 4
+line_column_nums:
+    bge t2, t3, matmul_exit # If final matrix is full, exit program
+    bge t1, a5, next_line   # If last column reached, go to next line
+    jal ra, call_dotproduct
+    addi t1, t1, 1
+    j line_column_nums
+
+next_line:
+    li t1, 0
     addi t0, t0, 1
-    j get_line
+    bge t0, a2, matmul_exit # If last line reached, exit program
 
-reset_t0:
-    li t0, 0
+call_dotproduct:
+    addi sp, sp, -28         
+    sw ra, 24(sp)           # Save ra in the stack
+    mul t6, t0, a3          # a0 = a0 + 4*(t0 * a3)
+    slli t6, t6, 2
+    add a0, a0, t6
+    slli t6, t1, 2          # a1 = a1 + 4*(t1)
+    add a1, a1, t6
+    sw a2, 20(sp)           # Save a2,a3,t0,t1,t2,t3 in the stack
+    sw a3, 16(sp)
+    sw t0, 12(sp)
+    sw t1, 8(sp)
+    sw t2, 4(sp)
+    sw t3, 0(sp)
+    mv a2, a3               # Elements to use: nº of line elements on matrixA
+    mv a3, a5               # Number of columns of matrixB 
+    jal ra, dotproduct      # Final value is in a0
+    sw a0, 0(a6)
+    addi a6, a6, 4          # Advance pointer
+    lw t3, 0(sp)            # Restore stack values
+    lw t2, 4(sp)
+    lw t1, 8(sp)
+    lw t0, 12(sp)
+    lw a3, 16(sp)
+    lw a2, 20(sp)
+    lw ra, 24(sp)
+    lw a1, 28(sp)
+    lw a0, 32(sp)
+    addi sp, sp, 28
+    addi t2, t2, 1
+    jr ra                   # Go back to line_column_nums
 
-get_column:
-    bge t0,a4, end_vector_maker     # Exif if end of column reached
-    lw t1, 0(a1)
-    sw t1, 0(t6)
+matmul_error_1:
+    li a0, 39
+    j exit_with_error
 
+matmul_error_2:
+    li a0, 40
+    j exit_with_error
+
+matmul_exit:
+    lw ra, 8(sp)             # Restore ra from outside of matmul
+    addi sp, sp, 12          # Close stack
     jr ra                    # Return to the caller
 
 
