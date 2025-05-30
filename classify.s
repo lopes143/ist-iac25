@@ -34,7 +34,8 @@
 
 m0_path: .string "C:/Users/Henrique/Documents/GitHub/iac-project/classifier-files/weight-matrices/m0.bin"
 m1_path: .string "C:/Users/Henrique/Documents/GitHub/iac-project/classifier-files/weight-matrices/m1.bin"
-pgm_path: .string "C:/Users/Henrique/Documents/GitHub/iac-project/classifier-files/input-images/ascii-pgm"
+pgm_path: .string "C:/Users/Henrique/Documents/GitHub/iac-project/classifier-files/input-images/ascii-pgm/input0.pgm"
+
 
 h_m0: .word 128
 w_m0: .word 784
@@ -411,6 +412,8 @@ classify:
     la t1, w_input
     lw t1, 0(t1)
     mul a2, t0, t1
+    li t0,4
+    mul a2,a2,t0
     jal ra, read_file
 
     # h = matmul(m0, input)
