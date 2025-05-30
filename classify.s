@@ -9,13 +9,15 @@
 # ===========================================================
 # Requisitos do enunciado que *nao* estao corretamente implementados:
 # (indicar um por linha, ou responder "nenhum")
-# -
-#
+# - O valor final (retorno do classify) nao esta correto
+# - Os valores do PGM nao foram convertidos de 8 bits para 32 bits
+
 # ===========================================================
 # Top-5 das otimizacoes que a vossa solucao incorpora:
 # (maximo 140 caracteres por cada otimizacao)
 #
-# 1.
+# 1. Otimizacao no matmul para evitar percorrer a matriz inteira, saltando elementos
+# ate ao seguinte na mesma coluna
 #
 # 2.
 #
@@ -32,9 +34,9 @@
 # ===========================================================
 #Main data structures. These definitions cannot be changed.
 
-m0_path: .string "C:/Users/Henrique/Documents/GitHub/iac-project/classifier-files/weight-matrices/m0.bin"
-m1_path: .string "C:/Users/Henrique/Documents/GitHub/iac-project/classifier-files/weight-matrices/m1.bin"
-pgm_path: .string "C:/Users/Henrique/Documents/GitHub/iac-project/classifier-files/input-images/ascii-pgm/input0.pgm"
+m0_path: .string "../iac-project/classifier-files/weight-matrices/m0.bin"
+m1_path: .string "../iac-project/classifier-files/weight-matrices/m0.bin"
+pgm_path: .string "../iac-project/classifier-files/input-images/ascii-pgm/input1_bin.pgm"
 
 
 h_m0: .word 128
@@ -440,7 +442,7 @@ classify:
     jal ra, read_file
 
     # read PGM
-    lw a0, 2(sp)            # Load pgm_path
+    lw a0, 0(sp)            # Load pgm_path
     la a1, input
     la t0, h_input
     lw t0, 0(t0)
@@ -454,6 +456,7 @@ classify:
     # h = matmul(m0, input)
     la a0, m0
     la a1, input
+    addi a1, a1, 12         #advance 12 bytes - ignore PGM header
     la a2, h_m0
     lw a2, 0(a2)
     la a3, w_m0
