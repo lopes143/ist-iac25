@@ -67,25 +67,12 @@ o: .zero 40                     #h_o * w_o * 4 bytes
 .text
 
 main:
-
+    # Set up arguments for *classify* function
     la a0, m0_path
     lw a1, m1_path
     la a2, pgm_path
-    jal ra, classify
-
-
-
-
-    # Set up arguments for *classify* function
-    #
-    # TODO
-    #
-
     # Call *classify* function
-    # TODO
-    #
-
-    #
+    jal ra, classify
     j exit
     
 
@@ -338,8 +325,18 @@ matmul_exit:
 
 read_file:
 
-
-    
+    li x17,1024
+    ecall
+    add t1,x0,a0
+    li t0,-1
+    beq a0,t0,error_file_descriptor
+    li t0,1
+    blt a2,t0,error_too_small
+    li x17,63
+    ecall
+    add a0,x0,t1
+    li x17,57
+    ecall
     jr ra                    # Return to the caller
 
 
@@ -364,7 +361,7 @@ classify:
     sw ra, 12(sp)
     sw a0, 8(sp)            # m0_path
     sw a1, 4(sp)            # m1_path
-    sw a2, 2(sp)            # pgm_path
+    sw a2, 0(sp)            # pgm_path
 
 
     # read file m0
