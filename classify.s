@@ -32,9 +32,9 @@
 # ===========================================================
 #Main data structures. These definitions cannot be changed.
 
-m0_path: .string "../iac-project/classifier-files/weight-matrices/m0.bin"
-m1_path: .string "../iac-project/classifier-files/weight-matrices/m1.bin"
-pgm_path: .tring "../iac-project/classifier-files/input-images/ascii-pgm/input0_bin.pgm"
+m0_path: .string "D:/IAC/iac-project/classifier-files/weight-matrices/m0.bin"
+m1_path: .string "D:/IAC/iac-project/classifier-files/weight-matrices/m1.bin"
+pgm_path: .string "D:/IAC/iac-project/classifier-files/input-images/ascii-pgm/input0_bin.pgm"
 
 h_m0: .word 128
 w_m0: .word 784
@@ -110,16 +110,16 @@ relu:
     blez a1, relu_error
     li t0, 0
 
-loop:
-    bge t0, a1, relu_exit   # Exit if end of array reached
+relu_loop:
+    bge t0, a1, relu_exit    # Exit if end of array reached
     lw t1, 0(a0)
-    bgez t1, skip           # If positive, skip changing
+    bgez t1, relu_skip       # If positive, skip changing
     sw zero, 0(a0)
 
-skip:
-    addi a0,a0,4            # Advance to next number
+relu_skip:
+    addi a0,a0,4             # Advance to next number
     addi t0,t0,1
-    j loop
+    j relu_loop
 
 relu_error:
     li a0, 36
@@ -150,17 +150,17 @@ argmax:
     li t0, 0
     lw t2, 0(a0)            # Load first number
 
-loop:
+argmax_loop:
     bge t0, a1, argmax_exit # Exit if end reached
     lw t1, 0(a0)            # Load num to analyze
-    ble t1, t2, skip        # If num is not bigger, skip
+    ble t1, t2, argmax_skip # If num is not bigger, skip
     mv t2, t1               # Change biggest num till now with current one 
     mv t3, t0               # Change biggest num's index till now with current one
 
-skip:
+argmax_skip:
     addi a0, a0, 4          # Advance to next num
     addi t0, t0, 1
-    j loop
+    j argmax_loop
 
 argmax_error:
     li a0, 37
@@ -193,7 +193,7 @@ dotproduct:
     li t1, 0
     slli t4, a3, 2          # Compute how many bytes to jump in column (4 * step)
     
-loop: 
+dp_loop: 
     bge t1, a2, dp_exit     # Loop condition: exit if i>=a2
     lw t2, 0(a0)            # For current index, get arrays values
     lw t3, 0(a1)
@@ -202,7 +202,7 @@ loop:
     addi t1, t1, 1          # j +=1
     mul t6, t2, t3          # Temporary product is in t6
     add t0, t0, t6          # sum += temp. product
-    j loop                  # Call the loop again
+    j dp_loop                  # Call the loop again
     
 dp_error:
     li a0, 38
@@ -324,21 +324,32 @@ matmul_exit:
 ######################################################################
 
 read_file:
-
-    li x17,1024
+    addi sp, sp, -8
+    li t1, 1
+    blt a2, t1, read_file_error_2     # Check if input is right
+    li a7,1024                        # Get file descriptor
     ecall
-    add t1,x0,a0
-    li t0,-1
-    beq a0,t0,error_file_descriptor
-    li t0,1
-    blt a2,t0,error_too_small
-    li x17,63
+    sw a0, 4(sp)                      # Save file descriptor for later
+    li t2, -1
+    beq a0, t2, read_file_error_1     # Check for opening errors
+    li a7, 63
     ecall
-    add a0,x0,t1
-    li x17,57
+    sw a0, 0(sp)                      # Store bytes read for later
+    beq a0, t2, read_file_error_1     # Check again after reading
+    lw a0, 4(sp)                      # Restore file descriptor to close it
+    li a7, 57
     ecall
+    lw a0, 0(sp)                      # Restore bytes read to a0
+    addi sp, sp, 8
     jr ra                    # Return to the caller
 
+read_file_error_1:
+    li a0, 41
+    j exit_with_error
+
+read_file_error_2:
+    li a0, 42
+    j exit_with_error
 
 
 
@@ -369,17 +380,17 @@ classify:
     la a1, m0
     la t0, h_m0             # Load height number
     lw t0, 0(t0)
-    lw t1, w_m0             # Load width number
+    la t1, w_m0             # Load width number
     lw t1, 0(t1)
     mul a2, t0, t1          # Bytes to read
     jal ra, read_file
 
     # read file m1
-    lw a0, 4(sp)            # Load m1_path
+    la a0, m1_path          # Load m1_path
     la a1, m1
     la t0, h_m1             # Load height number
     lw t0, 0(t0)
-    lw t1, w_m1             # Load width number
+    la t1, w_m1             # Load width number
     lw t1, 0(t1)
     mul a2, t0, t1          # Bytes to read
     jal ra, read_file
@@ -390,7 +401,7 @@ classify:
     la t0, h_input
     lw t0, 0(t0)
     la t1, w_input
-    la t1, 0(t1)
+    lw t1, 0(t1)
     mul a2, t0, t1
     jal ra, read_file
 
@@ -404,7 +415,7 @@ classify:
     la a4, h_input
     lw a4, 0(a4)
     la a5, w_input
-    la a5 0(a5)
+    lw a5 0(a5)
     la a6, h
     jal ra, matmul          # Return is in a6 (written to h)
 
@@ -427,7 +438,7 @@ classify:
     la a4, h_h
     lw a4, 0(a4)
     la a5, w_h
-    la a5 0(a5)
+    lw a5 0(a5)
     la a6, o
     jal ra, matmul          # Return is in a6 (written to o)
 
