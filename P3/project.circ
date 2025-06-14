@@ -69,28 +69,31 @@
     <comp lib="0" loc="(1230,420)" name="Bit Extender">
       <a name="in_width" val="1"/>
       <a name="out_width" val="2"/>
+      <a name="type" val="zero"/>
     </comp>
     <comp lib="0" loc="(200,410)" name="Clock"/>
     <comp lib="0" loc="(210,360)" name="Constant">
       <a name="width" val="8"/>
     </comp>
     <comp lib="0" loc="(780,380)" name="Splitter">
+      <a name="bit0" val="none"/>
+      <a name="bit1" val="none"/>
       <a name="bit2" val="none"/>
       <a name="bit3" val="none"/>
       <a name="bit4" val="none"/>
       <a name="bit5" val="none"/>
-      <a name="bit6" val="none"/>
-      <a name="bit7" val="none"/>
+      <a name="bit6" val="1"/>
+      <a name="bit7" val="0"/>
       <a name="incoming" val="8"/>
       <a name="spacing" val="4"/>
     </comp>
-    <comp lib="0" loc="(790,470)" name="Splitter">
+    <comp lib="0" loc="(780,470)" name="Splitter">
       <a name="bit0" val="none"/>
       <a name="bit1" val="none"/>
-      <a name="bit2" val="0"/>
+      <a name="bit2" val="none"/>
       <a name="bit3" val="none"/>
       <a name="bit4" val="none"/>
-      <a name="bit5" val="none"/>
+      <a name="bit5" val="0"/>
       <a name="bit6" val="none"/>
       <a name="bit7" val="none"/>
       <a name="facing" val="south"/>
@@ -98,24 +101,25 @@
       <a name="incoming" val="8"/>
     </comp>
     <comp lib="0" loc="(800,420)" name="Splitter">
-      <a name="bit0" val="none"/>
-      <a name="bit1" val="0"/>
+      <a name="bit0" val="1"/>
       <a name="bit2" val="1"/>
       <a name="bit3" val="1"/>
       <a name="bit4" val="1"/>
       <a name="bit5" val="1"/>
-      <a name="bit6" val="1"/>
-      <a name="bit7" val="1"/>
+      <a name="bit6" val="0"/>
+      <a name="bit7" val="none"/>
       <a name="incoming" val="8"/>
     </comp>
     <comp lib="0" loc="(820,550)" name="Constant"/>
     <comp lib="0" loc="(880,410)" name="Bit Extender">
       <a name="in_width" val="6"/>
       <a name="out_width" val="8"/>
+      <a name="type" val="zero"/>
     </comp>
     <comp lib="0" loc="(890,480)" name="Bit Extender">
       <a name="in_width" val="1"/>
       <a name="out_width" val="2"/>
+      <a name="type" val="zero"/>
     </comp>
     <comp lib="0" loc="(890,520)" name="Constant"/>
     <comp lib="1" loc="(880,350)" name="AND Gate"/>
@@ -163,10 +167,10 @@
       <a name="appearance" val="logisim_evolution"/>
     </comp>
     <comp lib="5" loc="(420,470)" name="Button"/>
-    <wire from="(1000,110)" to="(1000,170)"/>
+    <wire from="(1000,110)" to="(1000,150)"/>
     <wire from="(1000,110)" to="(1200,110)"/>
-    <wire from="(1000,170)" to="(1000,260)"/>
-    <wire from="(1000,170)" to="(1200,170)"/>
+    <wire from="(1000,150)" to="(1000,260)"/>
+    <wire from="(1000,150)" to="(1200,150)"/>
     <wire from="(1000,260)" to="(1000,370)"/>
     <wire from="(1000,260)" to="(1180,260)"/>
     <wire from="(1000,370)" to="(1020,370)"/>
@@ -252,16 +256,13 @@
     <wire from="(490,370)" to="(490,440)"/>
     <wire from="(490,370)" to="(520,370)"/>
     <wire from="(760,420)" to="(780,420)"/>
-    <wire from="(770,470)" to="(790,470)"/>
     <wire from="(780,380)" to="(780,420)"/>
-    <wire from="(780,420)" to="(780,460)"/>
+    <wire from="(780,420)" to="(780,470)"/>
     <wire from="(780,420)" to="(800,420)"/>
-    <wire from="(780,460)" to="(790,460)"/>
-    <wire from="(790,460)" to="(790,470)"/>
+    <wire from="(790,490)" to="(790,640)"/>
+    <wire from="(790,640)" to="(1150,640)"/>
     <wire from="(800,330)" to="(810,330)"/>
     <wire from="(800,370)" to="(820,370)"/>
-    <wire from="(800,490)" to="(800,640)"/>
-    <wire from="(800,640)" to="(1150,640)"/>
     <wire from="(810,270)" to="(810,330)"/>
     <wire from="(810,270)" to="(830,270)"/>
     <wire from="(810,330)" to="(830,330)"/>
@@ -295,10 +296,10 @@
     <wire from="(950,290)" to="(950,430)"/>
     <wire from="(950,430)" to="(1000,430)"/>
     <wire from="(960,590)" to="(960,610)"/>
-    <wire from="(970,150)" to="(1200,150)"/>
-    <wire from="(970,150)" to="(970,410)"/>
+    <wire from="(970,170)" to="(1200,170)"/>
+    <wire from="(970,170)" to="(970,410)"/>
     <wire from="(970,90)" to="(1200,90)"/>
-    <wire from="(970,90)" to="(970,150)"/>
+    <wire from="(970,90)" to="(970,170)"/>
     <wire from="(980,460)" to="(1000,460)"/>
     <wire from="(990,530)" to="(1010,530)"/>
   </circuit>
