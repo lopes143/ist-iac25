@@ -11,12 +11,14 @@ $
 # 
 #
 # == Formato das Instrucoes ==
-# li:  00 IIIIII
-# addi:10 IIIIII
-# subi:01 IIIIII
-# abs: 110 .....
-# relu:111 .....
-# Os I's significam bits do imediato, e os pontos bits insignificantes
+#
+#(bits:76543210)
+# li:  00iiiiii
+# addi:10iiiiii
+# subi:01iiiiii
+# abs: 110.....
+# relu:111.....
+# Os i's significam bits do imediato, e os pontos bits insignificantes
 #
 #
 # Indicar a divisao dos campos da instrucao
@@ -24,13 +26,13 @@ $
 #
 # Como o nº de instruções não cabe em 2 bits, algumas instruções terão de ser identificadas com 3 bits:
 #  são as instruções que não usam imediato.
-# A diferença entre as instruções que usam e as que não usam é determinado pelos 2 bits de identificação:
-#  se ambos são 1, estamos perante uma instrução que não usa imediato. No circuito é usado uma porta AND 
-#  para distinguir estes 2 tipos de instruções.
-# Se os 2 bits iniciais são 1 (AND retorna 1), o bit de identificação da operação a ser usada é o 3º a contar
-#  da esquerda (bit 5), caso contrário é o 2º (bit 6).
+# A diferença entre as instruções que usam imediato e as que não usam é determinado pelos 2 primeiros bits
+#  da instrução (bits 6 e 7): se ambos são 1, estamos perante uma instrução que não usa imediato. 
+#  No circuito é usado uma porta AND para distinguir estes 2 tipos de instruções.
+# Se os 2 bits iniciais são 1 (AND retorna 1), o bit de identificação da operação a realizar é o bit 5,
+#  caso contrário é o bit 6.
 # Como as instruções `li` e `addi`, internamente, realizam uma soma, têm o mesmo bit 6. A escolha se uma das 
-#  parcelas é o valor # # atual do registo ou zero é definido por uma porta NOR entre os bits 6 e 7.
+#  parcelas é o valor atual do registo ou zero é definido por uma porta NOR entre os bits 6 e 7.
 #
 #
 # == Sumario dos Estagios do Pipeline==
