@@ -1,5 +1,5 @@
 # ===========================================================
-# Identificacao do grupo:  [T?? para Tagus ou A?? para Alameda]
+# Identificacao do grupo: T32 [T?? para Tagus ou A?? para Alameda]
 #
 # Membros [istID, primeiro + ultimo nome]
 # 1. ist1113963, Rodrigo Lopes
@@ -9,53 +9,61 @@ $
 # ===========================================================
 # Descricao da ISA Implementada
 # 
-
+#
 # == Formato das Instrucoes ==
-
-76 54 32 10 (8-bits)
-
-li:  00 ... ...
-addi:10 ... ...
-subi:01 ... ...
-
-abs: 110 .....
-relu:111 .....
-
-
-li   33: 00 10 00 01 = 0x21
-addi  2: 10 00 00 10 = 0x82
-subi 30: 01 01 11 10 = 0x5e
-relu:    11 10 00 00 = 0xe0
-abs:     11 00 00 00 = 0xc0
-
-00100011 - 00011110 = XXXXXXX
-
+# li:  00 IIIIII
+# addi:10 IIIIII
+# subi:01 IIIIII
+# abs: 110 .....
+# relu:111 .....
+# Os I's significam bits do imediato, e os pontos bits insignificantes
+#
+#
 # Indicar a divisao dos campos da instrucao
 # Justificar decisoes: Por que escolheram esse numero de bits? Ha instrucoes com formatos diferentes?
-
-# No primeiro barramento utilizamos o bit 7 e 6 que entram num and e num nor, no nor analisa se os bits são ambos de zero de forma a saber se executa a instrução do li que não está ligada ao registo caso não seja executa outra instrução, verifica se o 7 e o 6 são ambos 1 de forma a saber se será executado o abs e o relu, já o segundo barramento tem um barramento no primeiro ramo que se divide num ramo com os bits de 0 a 5 isto de forma a utilizar os bits "relevantes" para as instruções do addi e subi já o 6 bit é utilizado para averiguar se será usada a instrulção addi ou subi, por fim no segundo ramo do barramento cujo este barramento se encontra utiliza-se o bit 5 que serve para destinguir se deve ser utilizado o relu ou abs (caso se pretenda utilizar uma destas instruções).
-
+#
+# Como o nº de instruções não cabe em 2 bits, algumas instruções terão de ser identificadas com 3 bits:
+#  são as instruções que não usam imediato.
+# A diferença entre as instruções que usam e as que não usam é determinado pelos 2 bits de identificação:
+#  se ambos são 1, estamos perante uma instrução que não usa imediato. No circuito é usado uma porta AND 
+#  para distinguir estes 2 tipos de instruções.
+# Se os 2 bits iniciais são 1 (AND retorna 1), o bit de identificação da operação a ser usada é o 3º a contar
+#  da esquerda (bit 5), caso contrário é o 2º (bit 6).
+# Como as instruções `li` e `addi`, internamente, realizam uma soma, têm o mesmo bit 6. A escolha se uma das 
+#  parcelas é o valor # # atual do registo ou zero é definido por uma porta NOR entre os bits 6 e 7.
+#
+#
 # == Sumario dos Estagios do Pipeline==
 # Descrever brevemente cada estagio (componentes de hardware utilizados)
-# O processador não utiliza Pipeline
-
+#
+# Todos as instruções são realizadas em 1 ciclo apenas e não existem componentes dependentes de relógio a meio do processo.
+# Logo, não exite pipeline.
+#
+#
 # == Sinais de Controlo ==
 # Explicar o que cada sinal ativa/desativa/seleciona e como sao gerados.
+#
+# Seletor da ALU: XY (2 bits)
+#  X: bit7 AND bit6
+#  Y: bit5 IF (bit7 AND bit6) ELSE bit6     (este valor é o output do MUX após ROM)
+#
+# MUX antes da ALU: 0x00 IF (bit7 NOR bit 6) ELSE Register Value
 #
 #
 # ===========================================================
 # Requisitos do enunciado que *nao* estao corretamente implementados:
 # (indicar um por linha, ou responder "nenhum")
 # - nenhum
-
+#
 #
 # ===========================================================
 # Top-3 das otimizacoes que a vossa solucao incorpora:
 # (maximo 140 caracteres por cada otimizacao)
 #
-# 1.
+# 1. Tira partido dos comparadores de bits built-in no Logisim
 #
-# 2.
+# 2. Como todas as instruções são realizadas em 1 ciclo de relógio, o CPU
+#    é bastante eficiente
 #
 # 3.
 #
